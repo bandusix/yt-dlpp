@@ -1,0 +1,24 @@
+# yt-dlpp Changelog
+
+This changelog tracks changes shipped in yt-dlpp. [Fork extractor domains](FORK-SUPPORTED-SITES.md) · [Upstream changelog](Changelog.md)
+
+## [2026.12.06.1331](https://github.com/bandusix/yt-dlpp/releases/tag/yt-dlpp-2026.12.06.1331-d0abb68f)
+
+### Added
+
+- Public video extraction for VipTube, TubeOn, StiefMutter, and Itsrealamateurs.
+- Public trailers for MissMalorieSwitch and RickysRoom.
+- Public MP4 previews for XMILF and BDSMX.
+
+### Fixed
+
+- DrTuber uses the current player configuration and accepts `drtvid.com` links.
+- PornoXO supports the current `/videos/` URLs on `pornoxo.com` and `pxohub.com`.
+- ZBPorn accepts `zbgalleries.com` links that redirect to the same video.
+
+### Verification
+
+- A sample passed `-g` and a media endpoint check on 16 of 32 reviewed sites. The checks used MP4 HEAD requests or HLS playlists. Full playback was outside the test scope.
+- MilfFox retained its 480p default and the original page Referer. ReflectiveDesire returned a public teaser.
+
+Published executables for Windows x86-64, Linux x86-64, macOS Apple silicon, and macOS Intel, with SHA-256 checksums. [Release commit](https://github.com/bandusix/yt-dlpp/commit/d0abb68f11bd0e89a2a59352a34cd7efe24ea631)

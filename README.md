@@ -39,6 +39,6 @@ Some fork extractors return a public trailer or guest preview. Format listing an
 
 ## Updates
 
-For future binary updates, download the matching file from the latest release and replace your local copy. GitHub Actions checks for upstream changes daily at 04:17 Asia/Taipei. An automated release requires new upstream changes, passing tests, and successful builds. [Releases](https://github.com/bandusix/yt-dlpp/releases) · [Actions](https://github.com/bandusix/yt-dlpp/actions)
+For future binary updates, download the matching file from the latest release and replace your local copy. GitHub Actions checks for upstream changes daily at 04:17 Asia/Taipei. An automated release requires new upstream changes, passing tests, and successful builds. [Fork changelog](FORK-CHANGELOG.md) · [Releases](https://github.com/bandusix/yt-dlpp/releases) · [Actions](https://github.com/bandusix/yt-dlpp/actions)
 
 The software follows the upstream license. [License](LICENSE)
