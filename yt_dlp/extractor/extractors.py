@@ -16,17 +16,20 @@ else:
 
 if not _CLASS_LOOKUP:
     from . import _extractors
+    from .fork_adapters import FORK_EXTRACTORS
 
     members = tuple(
         (name, getattr(_extractors, name))
         for name in dir(_extractors)
         if name.endswith('IE')
     )
+    upstream_names = {name for name, _ in members}
     _CLASS_LOOKUP = dict(itertools.chain(
         # Add Youtube first to improve matching performance
         ((name, value) for name, value in members if '.youtube' in value.__module__),
-        # Add Generic last so that it is the fallback
         ((name, value) for name, value in members if name != 'GenericIE'),
+        ((ie.__name__, ie) for ie in FORK_EXTRACTORS if ie.__name__ not in upstream_names),
+        # Add Generic last so that it is the fallback
         (('GenericIE', _extractors.GenericIE),),
     ))
 

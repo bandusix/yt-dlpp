@@ -11,6 +11,10 @@
 [![Commits](https://img.shields.io/github/commit-activity/m/yt-dlp/yt-dlp?label=commits&style=for-the-badge)](https://github.com/yt-dlp/yt-dlp/commits "Commit History")
 
 </div>
+
+**yt-dlpp** is an independent fork of yt-dlp with bundled site extractors.
+See [fork installation and upstream sync](YT-DLPP.md) for instructions specific to this repository.
+
 <!-- MANPAGE: END EXCLUDED SECTION -->
 
 yt-dlp is a feature-rich command-line audio/video downloader with support for [thousands of sites](supportedsites.md). The project is a fork of [youtube-dl](https://github.com/ytdl-org/youtube-dl) based on the now inactive [youtube-dlc](https://github.com/blackjack4494/yt-dlc).
