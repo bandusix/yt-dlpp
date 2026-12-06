@@ -132,6 +132,7 @@ jobs:
           path: dist/${{ matrix.asset }}
           if-no-files-found: error
           compression-level: 0
+          overwrite: true
 
   publish:
     needs: [verify, build]

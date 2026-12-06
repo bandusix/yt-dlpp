@@ -117,16 +117,20 @@ def smoke_test(binary, workspace, version):
     environment.pop('YTDLP_NO_LAZY_EXTRACTORS', None)
     environment.update(YTDLP_NO_PLUGINS='1', PYTHONUTF8='1')
     command = [str(binary), '--ignore-config', '--no-plugin-dirs']
-    options = {'cwd': binary.parent, 'env': environment, 'encoding': 'utf-8', 'timeout': 90}
+    options = {'cwd': binary.parent, 'env': environment, 'timeout': 90}
     actual_version = subprocess.check_output([*command, '--version'], **options).strip()
-    if actual_version != version:
+    if actual_version != version.encode('ascii'):
         raise SystemExit(f'Built binary reports version {actual_version!r}, expected {version!r}')
 
-    extractors = subprocess.check_output([*command, '--list-extractors'], **options)
-    names = {line.removesuffix(' (CURRENTLY BROKEN)') for line in extractors.splitlines()}
-    missing = sorted(adapter_names - names)
-    if missing:
-        raise SystemExit(f'Built binary is missing extractors: {", ".join(missing)}')
+    for mode in ('lazy', 'eager'):
+        if mode == 'eager':
+            environment['YTDLP_NO_LAZY_EXTRACTORS'] = '1'
+        extractors = subprocess.check_output([*command, '--list-extractors'], **options)
+        # Windows frozen binaries may use a legacy code page for redirected output.
+        names = {line.removesuffix(b' (CURRENTLY BROKEN)') for line in extractors.splitlines()}
+        missing = sorted(name for name in adapter_names if name.encode('ascii') not in names)
+        if missing:
+            raise SystemExit(f'Built binary is missing {mode} extractors: {", ".join(missing)}')
     print(f'Validated yt-dlpp {version} and {len(adapter_names)} bundled extractors')
 
 
