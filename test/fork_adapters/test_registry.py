@@ -18,6 +18,13 @@ class ForkExtractorRegistryTests(unittest.TestCase):
     def test_new_page_routes_select_the_expected_extractors(self):
         classes = gen_extractor_classes()
         for url, extractor in (
+            ('https://abxxx.tube/video/1234/fixture/', 'AbXXX'),
+            ('https://around.xxx/us/los-angeles/videos/1234/fixture', 'Around'),
+            ('https://fhgte.com/videos/AbC123', 'FapHouse'),
+            ('https://juicyvid.com/video/1234/fixture/', 'JuicyVid'),
+            ('https://de.letsporn.com/fixture-1234', 'LetsPorn'),
+            ('https://www.loyalfans.com/creator/video/fixture-1234', 'LoyalFans'),
+            ('https://www.twistys.com/scene/1234/fixture/', 'Twistys'),
             ('https://vid-bx.com/video/1234/fixture/', 'BDSMX'),
             ('https://drtvid.com/v/fixture/', 'DrTuber'),
             ('https://register.rickysroom.com/track/example/tube/fixture/', 'NextTrailers'),

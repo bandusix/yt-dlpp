@@ -2,6 +2,19 @@
 
 This changelog tracks changes shipped in yt-dlpp. [Fork extractor domains](FORK-SUPPORTED-SITES.md) · [Upstream changelog](Changelog.md)
 
+## Unreleased
+
+### Added
+
+- Public video extraction for AbXXX, Around, JuicyVid, and Letsporn.
+- Public trailers for FapHouse and LoyalFans, and public scene previews for Twistys.
+
+### Verification
+
+- Every new extractor passed `-j` and a media check on the sample URLs that previously failed. The check fetched the first 2 KiB of the selected format and confirmed an MP4 header or an HLS playlist. Full playback was outside the test scope.
+- Around reports an error for videos whose files are hosted on `analdin.com`, which serves a Cloudflare challenge.
+- LoyalFans checks the site's regional age-verification endpoint and stops where the site requires verification.
+
 ## [2026.12.06.1331](https://github.com/bandusix/yt-dlpp/releases/tag/yt-dlpp-2026.12.06.1331-d0abb68f)
 
 ### Added
