@@ -54,8 +54,11 @@ jobs:
     timeout-minutes: 5
     permissions:
       contents: write
+    outputs:
+      revision: ${{ steps.merge.outputs.revision }}
     steps:
       - name: Merge the verified upstream commit
+        id: merge
         env:
           GH_TOKEN: ${{ github.token }}
           FORK_SHA: ${{ needs.verify.outputs.fork_sha }}
@@ -67,7 +70,22 @@ jobs:
             echo 'Fork master changed during verification. Rerun the workflow.'
             exit 1
           fi
-          gh api --method POST "repos/$GITHUB_REPOSITORY/merges" \
+          revision=$(gh api --method POST "repos/$GITHUB_REPOSITORY/merges" \
             -f base=master -f head="$UPSTREAM_SHA" \
             -f commit_message="Merge upstream yt-dlp master at $UPSTREAM_SHA" \
-            --jq '.html_url'
+            --jq '.sha')
+          if [[ -z "$revision" ]]; then
+            echo 'No new upstream commits to release.'
+          else
+            [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+            printf 'revision=%s\n' "$revision" >> "$GITHUB_OUTPUT"
+          fi
+
+  release:
+    needs: merge
+    if: needs.merge.outputs.revision != ''
+    permissions:
+      contents: write
+    uses: ./.github/workflows/fork-release.yml
+    with:
+      revision: ${{ needs.merge.outputs.revision }}

@@ -1,0 +1,199 @@
+name: Build and release yt-dlpp
+
+on:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      revision:
+        type: string
+        required: true
+
+permissions: {}
+
+concurrency:
+  group: yt-dlpp-release
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'bandusix/yt-dlpp' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      revision: ${{ steps.version.outputs.revision }}
+      upstream: ${{ steps.version.outputs.upstream }}
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ inputs.revision || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify and identify the release commit
+        id: version
+        env:
+          EXPECTED_REVISION: ${{ inputs.revision || github.sha }}
+        run: |
+          revision=$(git rev-parse HEAD)
+          [[ "$revision" == "$EXPECTED_REVISION" ]]
+          git merge-base --is-ancestor "$revision" origin/master
+          git fetch --no-tags https://github.com/yt-dlp/yt-dlp.git refs/heads/master
+          upstream=$(git merge-base "$revision" FETCH_HEAD)
+          version=$(TZ=UTC git show -s --date=format-local:%Y.%m.%d.%H%M --format=%cd "$revision")
+          {
+            printf 'revision=%s\n' "$revision"
+            printf 'upstream=%s\n' "$upstream"
+            printf 'version=%s\n' "$version"
+            printf 'tag=yt-dlpp-%s-%.8s\n' "$version" "$revision"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Test bundled extractors in eager and lazy modes
+        env:
+          PYTHONDONTWRITEBYTECODE: '1'
+          YTDLP_NO_PLUGINS: '1'
+        run: |
+          YTDLP_NO_LAZY_EXTRACTORS=1 python3 -m unittest discover -s test/fork_adapters
+          python3 devscripts/make_lazy_extractors.py
+          python3 -m unittest discover -s test/fork_adapters
+
+  build:
+    name: Build ${{ matrix.asset }}
+    needs: verify
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 35
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            asset: yt-dlpp_linux_x86_64
+          - runner: macos-15
+            python-arch: arm64
+            asset: yt-dlpp_macos_arm64
+          - runner: macos-15-intel
+            python-arch: x64
+            asset: yt-dlpp_macos_x86_64
+          - runner: windows-2025
+            python-arch: x64
+            asset: yt-dlpp_windows_x86_64.exe
+    env:
+      RELEASE_VERSION: ${{ needs.verify.outputs.version }}
+      RELEASE_ASSET: ${{ matrix.asset }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          ref: ${{ needs.verify.outputs.revision }}
+          persist-credentials: false
+
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        if: runner.os != 'Linux'
+        with:
+          python-version: '3.14'
+          architecture: ${{ matrix.python-arch }}
+
+      - name: Build and smoke-test on macOS or Windows
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          case "$RUNNER_OS" in
+            Windows) pyinstaller_requirements=win-x64-pyinstaller ;;
+            macOS) pyinstaller_requirements=pyinstaller ;;
+          esac
+          python -m pip install --require-hashes -r "bundle/requirements/$pyinstaller_requirements.txt"
+          python -m pip install --require-hashes -r bundle/requirements/curl-cffi.txt
+          python -m bundle.yt_dlpp_release --version "$RELEASE_VERSION" --asset "$RELEASE_ASSET"
+
+      - name: Build and smoke-test against manylinux2014
+        if: runner.os == 'Linux'
+        run: |
+          docker run --rm -v "$GITHUB_WORKSPACE:/yt-dlpp" -w /yt-dlpp \
+            -e RELEASE_VERSION -e RELEASE_ASSET \
+            ghcr.io/yt-dlp/manylinux2014_x86_64-shared@sha256:fc1fd7d10f3c4727c617174aa055c56b539a0b5b49e0bcd8667570fb4d57c13c \
+            /bin/bash -euc '
+              git config --global --add safe.directory /yt-dlpp
+              py3.14 -m venv /tmp/build-venv --without-pip
+              export PYTHONPATH="$(py3.14 -c "import sysconfig; print(sysconfig.get_path(\"purelib\"))")"
+              . /tmp/build-venv/bin/activate
+              python -m pip install --require-hashes -r bundle/requirements/pyinstaller.txt
+              python -m pip install --require-hashes -r bundle/requirements/linux.txt
+              python -m bundle.yt_dlpp_release --version "$RELEASE_VERSION" --asset "$RELEASE_ASSET"
+            '
+          sudo chown "$(id -u):$(id -g)" "dist/$RELEASE_ASSET"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: binary-${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+          if-no-files-found: error
+          compression-level: 0
+
+  publish:
+    needs: [verify, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ needs.verify.outputs.tag }}
+      REVISION: ${{ needs.verify.outputs.revision }}
+      UPSTREAM: ${{ needs.verify.outputs.upstream }}
+      VERSION: ${{ needs.verify.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: binary-*
+          path: release-assets
+          merge-multiple: true
+
+      - name: Calculate SHA-256 checksums
+        run: |
+          python3 - <<'PY'
+          import hashlib
+          from pathlib import Path
+
+          assets = Path('release-assets')
+          expected = {
+              'yt-dlpp_linux_x86_64', 'yt-dlpp_macos_arm64',
+              'yt-dlpp_macos_x86_64', 'yt-dlpp_windows_x86_64.exe',
+          }
+          assert {file.name for file in assets.iterdir()} == expected
+          with (assets / 'SHA2-256SUMS').open('w', encoding='ascii') as checksums:
+              for name in sorted(expected):
+                  with (assets / name).open('rb') as source:
+                      digest = hashlib.file_digest(source, 'sha256').hexdigest()
+                  checksums.write(f'{digest}  {name}\n')
+          PY
+
+      - name: Publish the tested release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$REVISION" =~ ^[0-9a-f]{40}$ && "$UPSTREAM" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$VERSION" =~ ^[0-9]{4}\.[0-9]{2}\.[0-9]{2}\.[0-9]{4}$ ]]
+          printf -v expected_tag 'yt-dlpp-%s-%.8s' "$VERSION" "$REVISION"
+          [[ "$TAG" == "$expected_tag" ]]
+          if draft=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft); then
+            if [[ "$draft" == false ]]; then
+              gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json url --jq .url
+              exit 0
+            fi
+            target=$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json targetCommitish --jq .targetCommitish)
+            [[ "$target" == "$REVISION" ]]
+          else
+            {
+              printf 'Native yt-dlpp executables for Windows x86-64, macOS Apple Silicon and Intel, and Linux x86-64.\n\n'
+              printf 'Fork commit: [%s](https://github.com/%s/commit/%s)\n\n' "$REVISION" "$GITHUB_REPOSITORY" "$REVISION"
+              printf 'Upstream commit: [%s](https://github.com/yt-dlp/yt-dlp/commit/%s)\n\n' "$UPSTREAM" "$UPSTREAM"
+              printf 'Verify downloads with SHA2-256SUMS. Download a newer executable from Releases when updating.\n'
+            } > release-notes.md
+            gh release create "$TAG" -R "$GITHUB_REPOSITORY" --draft --target "$REVISION" \
+              --title "yt-dlpp $VERSION" --notes-file release-notes.md
+          fi
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber release-assets/*
+          gh release edit "$TAG" -R "$GITHUB_REPOSITORY" --draft=false --latest
