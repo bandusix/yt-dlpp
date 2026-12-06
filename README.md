@@ -11,11 +11,12 @@ Download the executable for your platform. Each release includes platform assets
 | Platform | File |
 | --- | --- |
 | Linux (x86-64) | `yt-dlpp_linux_x86_64` |
+| Linux (ARM64 / aarch64) | `yt-dlpp_linux_arm64` |
 | macOS (Apple silicon) | `yt-dlpp_macos_arm64` |
 | macOS (Intel) | `yt-dlpp_macos_x86_64` |
 | Windows (x86-64) | `yt-dlpp_windows_x86_64.exe` |
 
-On Linux and macOS, make the downloaded binary executable with `chmod +x`. This Linux example lists formats for a video page without downloading the video.
+On Linux and macOS, make the downloaded binary executable with `chmod +x`. This Linux example lists formats for a video page without downloading the video. On ARM64 Linux, use `yt-dlpp_linux_arm64` instead.
 
 ```sh
 chmod +x ./yt-dlpp_linux_x86_64

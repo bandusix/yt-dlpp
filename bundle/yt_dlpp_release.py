@@ -19,6 +19,7 @@ UPDATE_HINT = f'Download the latest yt-dlpp release from https://github.com/{REP
 ROOT = Path(__file__).resolve().parent.parent
 ASSETS = {
     ('linux', 'x86_64'): 'yt-dlpp_linux_x86_64',
+    ('linux', 'arm64'): 'yt-dlpp_linux_arm64',
     ('darwin', 'arm64'): 'yt-dlpp_macos_arm64',
     ('darwin', 'x86_64'): 'yt-dlpp_macos_x86_64',
     ('win32', 'x86_64'): 'yt-dlpp_windows_x86_64.exe',

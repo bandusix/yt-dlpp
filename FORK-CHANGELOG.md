@@ -2,6 +2,12 @@
 
 This changelog tracks changes shipped in yt-dlpp. [Fork extractor domains](FORK-SUPPORTED-SITES.md) · [Upstream changelog](Changelog.md)
 
+## Unreleased
+
+### Added
+
+- Linux ARM64 (aarch64) executable, `yt-dlpp_linux_arm64`, built on manylinux2014 like the x86-64 build.
+
 ## [2026.12.06.1535](https://github.com/bandusix/yt-dlpp/releases/tag/yt-dlpp-2026.12.06.1535-51c0c264)
 
 ### Added

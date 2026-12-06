@@ -73,6 +73,10 @@ jobs:
         include:
           - runner: ubuntu-24.04
             asset: yt-dlpp_linux_x86_64
+            manylinux-image: ghcr.io/yt-dlp/manylinux2014_x86_64-shared@sha256:fc1fd7d10f3c4727c617174aa055c56b539a0b5b49e0bcd8667570fb4d57c13c
+          - runner: ubuntu-24.04-arm
+            asset: yt-dlpp_linux_arm64
+            manylinux-image: ghcr.io/yt-dlp/manylinux2014_aarch64-shared@sha256:e204328fbbfaee8024db33c8b7557ed7d5cae13d924e9f49ff961e0e21c36c5c
           - runner: macos-15
             python-arch: arm64
             asset: yt-dlpp_macos_arm64
@@ -85,6 +89,7 @@ jobs:
     env:
       RELEASE_VERSION: ${{ needs.verify.outputs.version }}
       RELEASE_ASSET: ${{ matrix.asset }}
+      MANYLINUX_IMAGE: ${{ matrix.manylinux-image }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -114,7 +119,7 @@ jobs:
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/yt-dlpp" -w /yt-dlpp \
             -e RELEASE_VERSION -e RELEASE_ASSET \
-            ghcr.io/yt-dlp/manylinux2014_x86_64-shared@sha256:fc1fd7d10f3c4727c617174aa055c56b539a0b5b49e0bcd8667570fb4d57c13c \
+            "$MANYLINUX_IMAGE" \
             /bin/bash -euc '
               git config --global --add safe.directory /yt-dlpp
               py3.14 -m venv /tmp/build-venv --without-pip
@@ -160,7 +165,7 @@ jobs:
 
           assets = Path('release-assets')
           expected = {
-              'yt-dlpp_linux_x86_64', 'yt-dlpp_macos_arm64',
+              'yt-dlpp_linux_arm64', 'yt-dlpp_linux_x86_64', 'yt-dlpp_macos_arm64',
               'yt-dlpp_macos_x86_64', 'yt-dlpp_windows_x86_64.exe',
           }
           assert {file.name for file in assets.iterdir()} == expected
@@ -188,7 +193,7 @@ jobs:
             [[ "$target" == "$REVISION" ]]
           else
             {
-              printf 'Native yt-dlpp executables for Windows x86-64, macOS Apple Silicon and Intel, and Linux x86-64.\n\n'
+              printf 'Native yt-dlpp executables for Windows x86-64, macOS Apple Silicon and Intel, and Linux x86-64 and ARM64.\n\n'
               printf 'Fork commit: [%s](https://github.com/%s/commit/%s)\n\n' "$REVISION" "$GITHUB_REPOSITORY" "$REVISION"
               printf 'Upstream commit: [%s](https://github.com/yt-dlp/yt-dlp/commit/%s)\n\n' "$UPSTREAM" "$UPSTREAM"
               printf 'Verify downloads with SHA2-256SUMS. Download a newer executable from Releases when updating.\n'
