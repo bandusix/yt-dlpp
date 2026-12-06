@@ -7,6 +7,7 @@ from .around import AroundIE
 from .astrovideo import AstroVideoIE
 from .bangbros import BangBrosIE
 from .blackmyholes import BlackMyHolesIE
+from .cleantubeplayer import TwelveMilfIE
 from .fakings import FakingsIE
 from .faphouse import FapHouseIE
 from .fetishpapa import FetishPapaIE
@@ -72,6 +73,7 @@ FORK_EXTRACTORS = (
     TheXXXTherapistIE,
     TubeOnIE,
     TubePartnershipIE,
+    TwelveMilfIE,
     TwistysIE,
     VipTubeIE,
     VivaTubeIE,

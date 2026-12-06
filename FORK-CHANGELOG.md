@@ -2,6 +2,18 @@
 
 This changelog tracks changes shipped in yt-dlpp. [Fork extractor domains](FORK-SUPPORTED-SITES.md) · [Upstream changelog](Changelog.md)
 
+## Unreleased
+
+### Added
+
+- Public video extraction for 12Milf, including tracked `video-click.php` links.
+
+### Verification
+
+- 12Milf passed `-j`, a media check, and an ffprobe duration check on the sample link that previously failed and on two other posts. Each selected 720p file probed at its declared length.
+- 12Milf signs its media links for about a minute, so download right after extraction instead of reusing `-g` output later.
+- The site limits requests per IP. The extractor reports HTTP 429 without retrying, and it reports an old cached copy of a post whose links have expired instead of returning those links.
+
 ## [2026.12.06.1622](https://github.com/bandusix/yt-dlpp/releases/tag/yt-dlpp-2026.12.06.1622-b7b7e10f)
 
 ### Added

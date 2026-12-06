@@ -25,6 +25,7 @@ class ForkExtractorRegistryTests(unittest.TestCase):
             ('https://de.letsporn.com/fixture-1234', 'LetsPorn'),
             ('https://www.loyalfans.com/creator/video/fixture-1234', 'LoyalFans'),
             ('https://www.twistys.com/scene/1234/fixture/', 'Twistys'),
+            ('https://www.12milf.com/video-click.php?country=ga&video=fixture', 'TwelveMilf'),
             ('https://vid-bx.com/video/1234/fixture/', 'BDSMX'),
             ('https://drtvid.com/v/fixture/', 'DrTuber'),
             ('https://register.rickysroom.com/track/example/tube/fixture/', 'NextTrailers'),

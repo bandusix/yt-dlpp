@@ -1,6 +1,6 @@
 # Fork extractor domains
 
-yt-dlpp bundles 44 extractor classes in 33 modules. The table lists 108 domains, including alternate hosts. Each extractor targets individual video or scene URLs. The fork also repairs the inherited `DrTuberIE` for `drtuber.com` and adds `drtvid.com` links. [Upstream site list](supportedsites.md) · [DrTuber extractor](yt_dlp/extractor/drtuber.py)
+yt-dlpp bundles 45 extractor classes in 34 modules. The table lists 109 domains, including alternate hosts. Each extractor targets individual video or scene URLs. The fork also repairs the inherited `DrTuberIE` for `drtuber.com` and adds `drtvid.com` links. [Upstream site list](supportedsites.md) · [DrTuber extractor](yt_dlp/extractor/drtuber.py)
 
 Scope describes the media available to the extractor on the public page. Trailer and preview entries refer to the public version of the scene. A URL returned by `-g` may expire or require the page's Referer. To see the headers associated with the selected format, use `--print http_headers`.
 
@@ -43,6 +43,7 @@ Scope describes the media available to the extractor on the public page. Trailer
 | `thexxxtherapist.com` | Public trailer | `TheXXXTherapistIE` · [thexxxtherapist.py](yt_dlp/extractor/fork_adapters/thexxxtherapist.py) |
 | `tubeon.com`, `tbnvid.com` | Public video player, including redirect host | `TubeOnIE` · [proporn.py](yt_dlp/extractor/fork_adapters/proporn.py) |
 | `hdtube.porn`, `rat.xxx`, `sexvid.xxx`, `svideos.xxx`, `zbgalleries.com`, `zbporn.com` | Public video player, including alternate hosts | `TubePartnershipIE` · [tubepartnership.py](yt_dlp/extractor/fork_adapters/tubepartnership.py) |
+| `12milf.com` | Public video player, including tracked `video-click.php` links | `TwelveMilfIE` · [cleantubeplayer.py](yt_dlp/extractor/fork_adapters/cleantubeplayer.py) |
 | `twistys.com` | Public scene preview | `TwistysIE` · [twistys.py](yt_dlp/extractor/fork_adapters/twistys.py) |
 | `viptube.com`, `vptvid.com` | Public video player, including redirect host | `VipTubeIE` · [proporn.py](yt_dlp/extractor/fork_adapters/proporn.py) |
 | `vivatube.com`, `vvtvid.com` | Public video player, including redirect host | `VivaTubeIE` · [proporn.py](yt_dlp/extractor/fork_adapters/proporn.py) |
