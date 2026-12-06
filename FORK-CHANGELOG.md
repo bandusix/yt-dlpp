@@ -2,7 +2,7 @@
 
 This changelog tracks changes shipped in yt-dlpp. [Fork extractor domains](FORK-SUPPORTED-SITES.md) · [Upstream changelog](Changelog.md)
 
-## Unreleased
+## [2026.12.06.1535](https://github.com/bandusix/yt-dlpp/releases/tag/yt-dlpp-2026.12.06.1535-51c0c264)
 
 ### Added
 
@@ -14,6 +14,8 @@ This changelog tracks changes shipped in yt-dlpp. [Fork extractor domains](FORK-
 - Every new extractor passed `-j` and a media check on the sample URLs that previously failed. The check fetched the first 2 KiB of the selected format and confirmed an MP4 header or an HLS playlist. Full playback was outside the test scope.
 - Around reports an error for videos whose files are hosted on `analdin.com`, which serves a Cloudflare challenge.
 - LoyalFans checks the site's regional age-verification endpoint and stops where the site requires verification.
+
+Published executables for Windows x86-64, Linux x86-64, macOS Apple silicon, and macOS Intel, with SHA-256 checksums. [Release commit](https://github.com/bandusix/yt-dlpp/commit/51c0c2646c8fdb9b73a404de3347434855c8aed6)
 
 ## [2026.12.06.1331](https://github.com/bandusix/yt-dlpp/releases/tag/yt-dlpp-2026.12.06.1331-d0abb68f)
 
