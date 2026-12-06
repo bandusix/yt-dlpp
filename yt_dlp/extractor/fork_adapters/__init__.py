@@ -13,9 +13,12 @@ from .lifeselector import LifeSelectorIE
 from .milffox import MilfFoxIE
 from .nexttrailers import NextTrailersIE
 from .pornertv import PornerTVIE
-from .proporn import HD21IE, IcePornIE, PornLibIE, ProPornIE, VivaTubeIE, WinPornIE
+from .pornoxoplayer import PornoXOPlayerIE
+from .proporn import HD21IE, IcePornIE, PornLibIE, ProPornIE, TubeOnIE, VipTubeIE, VivaTubeIE, WinPornIE
 from .publicclip import PublicClipIE
+from .publicpreview import BDSMXIE, XMilfIE
 from .publicscene import PublicGuestPreviewIE, PublicScenePlayerIE, PublicVideoObjectIE
+from .publicwatch import PublicWatchIE
 from .reflectivedesire import ReflectiveDesireIE
 from .sharesome import ShareSomeIE
 from .shemalestube import ShemalesTubeIE
@@ -25,12 +28,12 @@ from .tubepartnership import TubePartnershipIE
 from .w4nkr import W4nkrIE
 from .watch4beauty import Watch4BeautyIE
 
-
 FORK_EXTRACTORS = (
     AmateurEuroIE,
     AnalMediaIE,
     AstroVideoIE,
     BangBrosIE,
+    BDSMXIE,
     BlackMyHolesIE,
     FakingsIE,
     FetishPapaIE,
@@ -43,19 +46,24 @@ FORK_EXTRACTORS = (
     NextTrailersIE,
     PornLibIE,
     PornerTVIE,
+    PornoXOPlayerIE,
     ProPornIE,
     PublicClipIE,
     PublicGuestPreviewIE,
     PublicScenePlayerIE,
     PublicVideoObjectIE,
+    PublicWatchIE,
     ReflectiveDesireIE,
     ShareSomeIE,
     ShemalesTubeIE,
     StarWankIE,
     TheXXXTherapistIE,
+    TubeOnIE,
     TubePartnershipIE,
+    VipTubeIE,
     VivaTubeIE,
     W4nkrIE,
     Watch4BeautyIE,
     WinPornIE,
+    XMilfIE,
 )

@@ -33,7 +33,7 @@ For source installation, checksum verification, and offline tests, see the [fork
 ## Supported sites
 
 - **yt-dlp** includes the [upstream supported-sites list](supportedsites.md).
-- **yt-dlpp** includes those upstream extractors plus [31 bundled extractors matching 83 domains and aliases](FORK-SUPPORTED-SITES.md).
+- **yt-dlpp** includes the upstream extractors, repairs DrTuber, and adds [37 bundled extractors matching 99 domains and aliases](FORK-SUPPORTED-SITES.md).
 
 Some fork extractors return a public trailer or guest preview. Format listing and `-g` check extraction. Playback depends on the media server, which may require a Referer or return a URL that expires.
 

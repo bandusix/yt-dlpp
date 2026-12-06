@@ -1,5 +1,5 @@
 import re
-from urllib.parse import unquote, urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.extractor.generic import GenericIE
@@ -11,7 +11,7 @@ class TubePartnershipIE(InfoExtractor):
     IE_DESC = 'TubePartnership public video pages'
     _VALID_URL = (
         r'https?://(?:www\.)?(?:sexvid\.xxx|svideos\.xxx)/(?P<id>[\w%-]+)\.html/?(?:[?#]|$)',
-        r'https?://(?:www\.)?(?:rat\.xxx|zbporn\.com)/videos/(?P<id>\d+)/[\w%-]+/?(?:[?#]|$)',
+        r'https?://(?:www\.)?(?:rat\.xxx|zbporn\.com|zbgalleries\.com)/videos/(?P<id>\d+)/[\w%-]+/?(?:[?#]|$)',
         r'https?://(?:www\.)?hdtube\.porn/videos/(?P<id>[\w%-]+)/?(?:[?#]|$)',
     )
     _PLAYER_FIELDS = re.compile(
@@ -21,14 +21,17 @@ class TubePartnershipIE(InfoExtractor):
     def _real_extract(self, url):
         display_id = self._match_id(url)
         webpage, response = self._download_webpage_handle(url, display_id)
-        page = urlsplit(response.url)
-        requested_host = (urlsplit(url).hostname or '').removeprefix('www.')
+        page = urllib.parse.urlsplit(response.url)
+        requested_host = (urllib.parse.urlsplit(url).hostname or '').removeprefix('www.')
         domain = (page.hostname or '').removeprefix('www.')
-        allowed_hosts = ({'sexvid.xxx', 'svideos.xxx'} if requested_host in {'sexvid.xxx', 'svideos.xxx'}
-                         else {requested_host})
+        allowed_hosts = {
+            'sexvid.xxx': {'sexvid.xxx', 'svideos.xxx'},
+            'svideos.xxx': {'sexvid.xxx', 'svideos.xxx'},
+            'zbgalleries.com': {'zbporn.com'},
+        }.get(requested_host, {requested_host})
         landing = self._match_valid_url(response.url)
         if (not landing or page.scheme != 'https' or domain not in allowed_hosts
-                or unquote(landing.group('id')) != unquote(display_id)):
+                or urllib.parse.unquote(landing.group('id')) != urllib.parse.unquote(display_id)):
             raise ExtractorError(
                 'The link did not reach the requested public video',
                 expected=True, video_id=display_id)
@@ -62,7 +65,7 @@ class TubePartnershipIE(InfoExtractor):
             source = url_or_none(urljoin(response.url, source))
             if not source:
                 continue
-            media = urlsplit(source)
+            media = urllib.parse.urlsplit(source)
             if (media.scheme != 'https' or media.netloc not in {domain, f'www.{domain}'}
                     or not media.path.startswith('/get_file/')
                     or not media.path.rstrip('/').lower().endswith('.mp4')):

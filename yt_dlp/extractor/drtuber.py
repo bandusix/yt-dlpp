@@ -1,16 +1,22 @@
 import re
+import urllib.parse
 
-from .common import InfoExtractor
+from .fork_adapters.proporn import _PublicPlayerConfigIE
 from ..utils import (
     NO_DEFAULT,
+    ExtractorError,
     int_or_none,
     parse_duration,
     str_to_int,
 )
 
 
-class DrTuberIE(InfoExtractor):
-    _VALID_URL = r'https?://(?:(?:www|m)\.)?drtuber\.com/(?:video|embed)/(?P<id>\d+)(?:/(?P<display_id>[\w-]+))?'
+class DrTuberIE(_PublicPlayerConfigIE):
+    _VIDEO_URL = r'https://(?:www\.)?drtuber\.com/video/(?P<id>\d+)(?:/(?P<display_id>[^/?#]+))?/?(?:[?#]|$)'
+    _VALID_URL = (
+        r'https?://(?:(?:www|m)\.)?drtuber\.com/(?:video|embed)/(?P<id>\d+)(?:/(?P<display_id>[\w-]+))?',
+        r'https?://(?:www\.)?drtvid\.com/v/(?P<id>[\w-]+)/?(?:[?#]|$)',
+    )
     _EMBED_REGEX = [r'<iframe[^>]+?src=["\'](?P<url>(?:https?:)?//(?:www\.)?drtuber\.com/embed/\d+)']
     _TESTS = [{
         'url': 'http://www.drtuber.com/video/1740434/hot-perky-blonde-naked-golf',
@@ -36,33 +42,20 @@ class DrTuberIE(InfoExtractor):
 
     def _real_extract(self, url):
         mobj = self._match_valid_url(url)
-        video_id = mobj.group('id')
-        display_id = mobj.group('display_id') or video_id
-
-        webpage = self._download_webpage(
-            f'http://www.drtuber.com/video/{video_id}', display_id)
-
-        video_data = self._download_json(
-            'http://www.drtuber.com/player_config_json/', video_id, query={
-                'vid': video_id,
-                'embed': 0,
-                'aid': 0,
-                'domain_id': 0,
-            })
-
-        formats = []
-        for format_id, video_url in video_data['files'].items():
-            if video_url:
-                formats.append({
-                    'format_id': format_id,
-                    'quality': 2 if format_id == 'hq' else 1,
-                    'url': video_url,
-                })
+        requested_id = mobj.group('id')
+        is_short_link = urllib.parse.urlsplit(url).hostname.removeprefix('www.') == 'drtvid.com'
+        webpage, response = self._download_webpage_handle(
+            url if is_short_link else f'https://www.drtuber.com/video/{requested_id}', requested_id)
+        canonical = re.match(self._VIDEO_URL, response.url)
+        if not canonical or (not is_short_link and canonical.group('id') != requested_id):
+            raise ExtractorError('The link did not reach the requested public video page', expected=True)
+        video_id, video_data, formats = self._download_public_player(webpage, response.url, canonical.group('id'))
+        display_id = (canonical if is_short_link else mobj).groupdict().get('display_id') or video_id
 
         duration = int_or_none(video_data.get('duration')) or parse_duration(
             video_data.get('duration_format'))
 
-        title = self._html_search_regex(
+        title = video_data.get('title') or self._html_search_regex(
             (r'<h1[^>]+class=["\']title[^>]+>([^<]+)',
              r'<title>([^<]+)\s*@\s+DrTuber',
              r'class="title_watch"[^>]*><(?:p|h\d+)[^>]*>([^<]+)<',
@@ -70,7 +63,7 @@ class DrTuberIE(InfoExtractor):
              r'<title>([^<]+) - \d+'),
             webpage, 'title')
 
-        thumbnail = self._html_search_regex(
+        thumbnail = video_data.get('poster') or self._html_search_regex(
             r'poster="([^"]+)"',
             webpage, 'thumbnail', fatal=False)
 
@@ -101,4 +94,5 @@ class DrTuberIE(InfoExtractor):
             'categories': categories,
             'age_limit': self._rta_search(webpage),
             'duration': duration,
+            'http_headers': {'Referer': response.url},
         }

@@ -14,3 +14,19 @@ class ForkExtractorRegistryTests(unittest.TestCase):
 
         sample = 'https://www.milffox.com/porn-movies/fixture/'
         self.assertEqual(next(ie.ie_key() for ie in classes if ie.suitable(sample)), 'MilfFox')
+
+    def test_new_page_routes_select_the_expected_extractors(self):
+        classes = gen_extractor_classes()
+        for url, extractor in (
+            ('https://vid-bx.com/video/1234/fixture/', 'BDSMX'),
+            ('https://drtvid.com/v/fixture/', 'DrTuber'),
+            ('https://register.rickysroom.com/track/example/tube/fixture/', 'NextTrailers'),
+            ('https://pxohub.com/videos/1234/fixture/', 'PornoXOPlayer'),
+            ('https://stiefmutter.com/watch/1234/', 'PublicWatch'),
+            ('https://tbnvid.com/v/fixture/', 'TubeOn'),
+            ('https://zbgalleries.com/videos/1234/fixture/', 'TubePartnership'),
+            ('https://vptvid.com/v/fixture/', 'VipTube'),
+            ('https://vid-xm.com/video/1234/fixture/', 'XMilf'),
+        ):
+            with self.subTest(extractor=extractor):
+                self.assertEqual(next(ie.ie_key() for ie in classes if ie.suitable(url)), extractor)
