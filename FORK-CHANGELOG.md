@@ -2,11 +2,15 @@
 
 This changelog tracks changes shipped in yt-dlpp. [Fork extractor domains](FORK-SUPPORTED-SITES.md) · [Upstream changelog](Changelog.md)
 
-## Unreleased
+## [2026.12.06.1622](https://github.com/bandusix/yt-dlpp/releases/tag/yt-dlpp-2026.12.06.1622-b7b7e10f)
 
 ### Added
 
 - Linux ARM64 (aarch64) executable, `yt-dlpp_linux_arm64`, built on manylinux2014 like the x86-64 build.
+
+Extractors are unchanged from 2026.12.06.1535.
+
+Published executables for Windows x86-64, Linux x86-64, Linux ARM64, macOS Apple silicon, and macOS Intel, with SHA-256 checksums. [Release commit](https://github.com/bandusix/yt-dlpp/commit/b7b7e10f63303007faaedce428536e4531fef5f6)
 
 ## [2026.12.06.1535](https://github.com/bandusix/yt-dlpp/releases/tag/yt-dlpp-2026.12.06.1535-51c0c264)
 
