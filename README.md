@@ -34,8 +34,8 @@ For source installation, checksum verification, and offline tests, see the [fork
 ## Supported sites
 
 - **yt-dlp** includes the [upstream supported-sites list](supportedsites.md).
-- **yt-dlpp** includes the upstream extractors, repairs DrTuber, and adds [45 bundled extractors matching 109 domains and aliases](FORK-SUPPORTED-SITES.md).
-- **Latest additions** (2026.12.06.1535): public video for AbXXX, Around, JuicyVid and Letsporn; public trailers or previews for FapHouse, LoyalFans and Twistys. [Fork changelog](FORK-CHANGELOG.md)
+- **yt-dlpp** includes the upstream extractors, repairs one of them, and adds [45 bundled extractors matching 109 domains and aliases](FORK-SUPPORTED-SITES.md).
+- **Latest additions** (2026.12.07.0155): public video for one more site. [Fork changelog](FORK-CHANGELOG.md)
 
 Some fork extractors return a public trailer or guest preview. Format listing and `-g` check extraction. Playback depends on the media server, which may require a Referer or return a URL that expires.
 

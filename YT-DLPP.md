@@ -21,7 +21,7 @@ python3 -m yt_dlp --version
 python3 -m yt_dlp --ignore-config --no-plugin-dirs --simulate --list-formats 'PUBLIC_VIDEO_URL'
 ```
 
-Use a direct URL for a public video or scene page. Some extractors expose a trailer or guest preview. MilfFox prefers 480p by default and includes the video page's Referer in the format metadata. Selecting a different format is supported through the standard `-f` option. [Fork extractors](FORK-SUPPORTED-SITES.md) · [Upstream format options](https://github.com/yt-dlp/yt-dlp#format-selection)
+Use a direct URL for a public video or scene page. Some extractors expose a trailer or guest preview. Some prefer a lower default quality or include the video page's Referer in the format metadata. To select a different format, use the standard `-f` option. [Fork extractors](FORK-SUPPORTED-SITES.md) · [Upstream format options](https://github.com/yt-dlp/yt-dlp#format-selection)
 
 To update a source checkout, run `git pull --ff-only` from the repository root. To update a binary, replace your local executable with the asset for your platform. [Latest release](https://github.com/bandusix/yt-dlpp/releases/latest)
 
