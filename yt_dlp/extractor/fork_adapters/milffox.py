@@ -1,5 +1,5 @@
 import re
-from urllib.parse import unquote, urljoin, urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import ExtractorError
@@ -14,7 +14,7 @@ class MilfFoxIE(InfoExtractor):
         video_id = self._match_id(url)
         webpage, response = self._download_webpage_handle(url, video_id)
         landing = self._match_valid_url(response.url)
-        if not landing or unquote(landing.group('id')) != unquote(video_id):
+        if not landing or urllib.parse.unquote(landing.group('id')) != urllib.parse.unquote(video_id):
             raise ExtractorError('The link did not reach the requested video', expected=True)
 
         player_config = self._search_regex(
@@ -28,8 +28,8 @@ class MilfFoxIE(InfoExtractor):
             quality = re.fullmatch(r'\[(\d{3,4})p\](.+)', source or '')
             if not quality:
                 continue
-            video_url = urljoin(response.url, quality.group(2))
-            media = urlsplit(video_url or '')
+            video_url = urllib.parse.urljoin(response.url, quality.group(2))
+            media = urllib.parse.urlsplit(video_url or '')
             if (media.scheme == 'https' and media.netloc in ('www.milffox.com', 'milffox.com')
                     and media.path == '/player/get_video.php'):
                 height = int(quality.group(1))

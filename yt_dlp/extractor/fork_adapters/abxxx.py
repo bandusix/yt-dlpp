@@ -27,9 +27,9 @@ class AbXXXIE(InfoExtractor):
 
         headers = {'Referer': page_url, 'X-Requested-With': 'XMLHttpRequest'}
         number = int(video_id)
+        bucket = f'{number // 1_000_000 * 1_000_000}/{number // 1000 * 1000}'
         metadata = self._download_json(
-            urljoin(page_url, f'/api/json/video/86400/{number // 1_000_000 * 1_000_000}/'
-                              f'{number // 1000 * 1000}/{video_id}.json'),
+            urljoin(page_url, f'/api/json/video/86400/{bucket}/{video_id}.json'),
             video_id, note='Downloading video metadata', headers=headers)
         video = traverse_obj(metadata, ('video', {dict})) or {}
         if (str(video.get('video_id')) != video_id or str(video.get('status_id')) != '1'

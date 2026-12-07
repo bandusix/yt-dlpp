@@ -1,4 +1,4 @@
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import url_or_none
@@ -12,7 +12,7 @@ class FetishPapaIE(InfoExtractor):
 
     def _real_extract(self, url):
         video_id = self._match_id(url)
-        page = urlsplit(url)._replace(scheme='https', query='', fragment='').geturl()
+        page = urllib.parse.urlsplit(url)._replace(scheme='https', query='', fragment='').geturl()
         webpage, response = self._download_webpage_handle(page, video_id)
         if not self.suitable(response.url) or self._match_id(response.url) != video_id:
             self.raise_no_formats('The link did not resolve to the requested public video', expected=True)
@@ -23,7 +23,7 @@ class FetishPapaIE(InfoExtractor):
         manifest = traverse_obj(sources, ('hlsAuto', {url_or_none}))
         if not manifest:
             self.raise_no_formats('The page does not advertise an HLS source', expected=True)
-        media = urlsplit(manifest)
+        media = urllib.parse.urlsplit(manifest)
         if (media.scheme != 'https' or media.netloc != 'cdn.fetishpapa.com'
                 or '/media=hls4A/' not in media.path or not media.path.endswith('/_TPL_.mp4')):
             self.raise_no_formats('This page does not advertise a supported public manifest', expected=True)

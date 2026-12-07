@@ -1,6 +1,5 @@
-import re
+import urllib.parse
 from html.parser import HTMLParser
-from urllib.parse import urlsplit
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import int_or_none, urljoin
@@ -61,12 +60,14 @@ class FourKTrailerIE(InfoExtractor):
         player, sources = page.players[0]
         player_id = player.get('data-set-id')
         numeric = scene_id.isdecimal()
-        trailer_script = urlsplit(urljoin(response.url, player.get('data-playerjs-url')) or '')
-        if (numeric and player_id != scene_id
-                or not numeric and (host != 'vip4k' or not (player_id or '').isdecimal()
-                                    or trailer_script.netloc != 'cdn.black4k.com'
-                                    or not trailer_script.path.rsplit('/', 1)[-1].startswith(
-                                        'playerjs-production-tour-trailer-'))):
+        trailer_script = urllib.parse.urlsplit(urljoin(response.url, player.get('data-playerjs-url')) or '')
+        if numeric:
+            matched = player_id == scene_id
+        else:
+            matched = (host == 'vip4k' and (player_id or '').isdecimal()
+                       and trailer_script.netloc == 'cdn.black4k.com'
+                       and trailer_script.path.rsplit('/', 1)[-1].startswith('playerjs-production-tour-trailer-'))
+        if not matched:
             self.raise_no_formats(
                 'The public trailer player could not be matched to this scene',
                 expected=True, video_id=scene_id)
@@ -74,7 +75,7 @@ class FourKTrailerIE(InfoExtractor):
         formats = []
         for source in sources:
             media_url = urljoin(response.url, source['src'])
-            media = urlsplit(media_url or '')
+            media = urllib.parse.urlsplit(media_url or '')
             path = media.path.split('/')
             if media.scheme != 'https' or not media.path.lower().endswith('.mp4'):
                 continue

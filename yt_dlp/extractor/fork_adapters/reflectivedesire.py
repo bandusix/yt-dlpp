@@ -1,4 +1,4 @@
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 
@@ -10,13 +10,13 @@ class ReflectiveDesireIE(InfoExtractor):
 
     def _real_extract(self, url):
         display_id = self._match_id(url)
-        page = urlsplit(url)._replace(scheme='https', query='', fragment='').geturl()
+        page = urllib.parse.urlsplit(url)._replace(scheme='https', query='', fragment='').geturl()
         webpage, response = self._download_webpage_handle(page, display_id)
         if not self.suitable(response.url) or self._match_id(response.url) != display_id:
             self.raise_no_formats('The link did not reach the requested video page', expected=True)
 
         teaser = self._html_search_meta('og:video', webpage, default=None)
-        media = urlsplit(teaser or '')
+        media = urllib.parse.urlsplit(teaser or '')
         name = media.path.rsplit('/', 1)[-1].lower()
         if (media.scheme != 'https' or media.netloc != 'so.reflectivedesire.com'
                 or 'teaser' not in name or not name.endswith('.mp4')):

@@ -1,5 +1,5 @@
 import re
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import ExtractorError, url_or_none
@@ -19,7 +19,7 @@ class PornerTVIE(InfoExtractor):
         source = self._search_json(
             r'\bconst\s+sources\s*=', player_script, 'main player source', display_id, default={})
         manifest_url = url_or_none(source.get('file')) if isinstance(source, dict) else None
-        manifest = urlsplit(manifest_url or '')
+        manifest = urllib.parse.urlsplit(manifest_url or '')
         if (manifest.scheme != 'https' or manifest.netloc != 'prns3.com'
                 or not manifest.path.startswith('/hls/') or not manifest.path.lower().endswith('.m3u8')):
             raise ExtractorError('The public JWPlayer source did not contain the scene manifest', expected=True)

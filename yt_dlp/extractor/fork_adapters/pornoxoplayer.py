@@ -7,8 +7,9 @@ from yt_dlp.utils import ExtractorError, url_or_none
 class PornoXOPlayerIE(InfoExtractor):
     IE_NAME = 'pornoxo:player'
     IE_DESC = 'PornoXO public video player'
+    # Legacy `.html` pages belong to the upstream PornoXO extractor.
     _VALID_URL = (r'https?://(?:www\.)?(?P<site>pornoxo\.com|pxohub\.com)'
-                  r'/videos/(?P<id>\d+)/[\w%.-]+/?(?:[?#]|$)')
+                  r'/videos/(?P<id>\d+)/[\w%.-]+(?<!\.html)/?(?:[?#]|$)')
 
     def _real_extract(self, url):
         video_id = self._match_id(url)

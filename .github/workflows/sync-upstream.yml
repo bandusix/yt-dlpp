@@ -13,6 +13,7 @@ concurrency:
 
 jobs:
   verify:
+    name: Verify the upstream merge
     if: github.repository == 'bandusix/yt-dlpp' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -49,11 +50,12 @@ jobs:
           python3 -m unittest discover -s test/fork_adapters
 
   merge:
+    name: Merge upstream into master
     needs: verify
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
-      contents: write
+      contents: write  # Create the merge commit on master through the merges API
     outputs:
       revision: ${{ steps.merge.outputs.revision }}
     steps:
@@ -85,7 +87,9 @@ jobs:
     needs: merge
     if: needs.merge.outputs.revision != ''
     permissions:
-      contents: write
-    uses: ./.github/workflows/fork-release.yml
+      contents: write  # fork-release.yml publishes the release
+    # actionlint 1.7.12 rejects `$/` here (rhysd/actionlint#711). A job-level
+    # call is resolved when the run is queued, not from files a step writes.
+    uses: ./.github/workflows/fork-release.yml  # zizmor: ignore[self-repository]
     with:
       revision: ${{ needs.merge.outputs.revision }}

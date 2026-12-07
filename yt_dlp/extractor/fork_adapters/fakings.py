@@ -1,5 +1,5 @@
 import re
-from urllib.parse import parse_qs, unquote, urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import extract_attributes, urljoin
@@ -12,8 +12,8 @@ class FakingsIE(InfoExtractor):
 
     @staticmethod
     def _public_player_id(url):
-        player = urlsplit(url or '')
-        query = parse_qs(player.query)
+        player = urllib.parse.urlsplit(url or '')
+        query = urllib.parse.parse_qs(player.query)
         ids = query.get('file', [])
         if (player.scheme == 'https' and player.netloc == 'player.faknetworks.com'
                 and player.path.rstrip('/') == '/tools/player' and len(ids) == 1
@@ -54,8 +54,8 @@ class FakingsIE(InfoExtractor):
         for tag in re.findall(r'(?is)<source\b[^>]*>', player):
             attributes = extract_attributes(tag)
             media_url = urljoin(frame_response.url, attributes.get('src'))
-            media = urlsplit(media_url or '')
-            path = unquote(media.path)
+            media = urllib.parse.urlsplit(media_url or '')
+            path = urllib.parse.unquote(media.path)
             if (attributes.get('type') != 'video/mp4' or media.scheme != 'https'
                     or media.netloc != 's3.eu-west-par.io.cloud.ovh.net'
                     or not path.startswith(f'/nopor-videos/{site}/')

@@ -1,5 +1,5 @@
 import re
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import extract_attributes, float_or_none, int_or_none
@@ -35,7 +35,7 @@ class W4nkrIE(InfoExtractor):
                     if not isinstance(source, str):
                         continue
                     try:
-                        stream = urlsplit(source)
+                        stream = urllib.parse.urlsplit(source)
                         valid_url = (
                             stream.scheme == 'https' and stream.port in (None, 443)
                             and not stream.username and not stream.password
@@ -59,7 +59,7 @@ class W4nkrIE(InfoExtractor):
         info = self._search_json_ld(webpage, video_id, expected_type='VideoObject', default={})
         info.pop('url', None)
         info.pop('ext', None)
-        page_url = urlsplit(response.url)
+        page_url = urllib.parse.urlsplit(response.url)
         return {
             **info,
             'id': video_id,

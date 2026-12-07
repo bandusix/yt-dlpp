@@ -1,5 +1,5 @@
 import re
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import ExtractorError, extract_attributes, get_element_html_by_class
@@ -21,8 +21,8 @@ class PublicVideoObjectIE(InfoExtractor):
         info = self._search_json_ld(page, video_id, expected_type='VideoObject', default={})
         media = info.pop('url', None)
         info.pop('ext', None)
-        declared = urlsplit(media or '')
-        website = urlsplit(response.url)
+        declared = urllib.parse.urlsplit(media or '')
+        website = urllib.parse.urlsplit(response.url)
         if (declared.scheme != 'https' or declared.netloc != website.netloc
                 or not declared.path.rstrip('/').lower().endswith('.mp4')):
             self.raise_no_formats('No published same-site MP4 in the VideoObject', expected=True)
@@ -73,7 +73,7 @@ class PublicScenePlayerIE(InfoExtractor):
         if not match or match.group('id') != video_id:
             raise ExtractorError('The link did not reach the requested scene', expected=True)
 
-        host = (urlsplit(response.url).hostname or '').removeprefix('www.')
+        host = (urllib.parse.urlsplit(response.url).hostname or '').removeprefix('www.')
         videos = list(self._VIDEO.finditer(webpage))
         player_id = {
             'cosplayporntube.com': r'video-player-\d+',
@@ -120,7 +120,7 @@ class PublicGuestPreviewIE(InfoExtractor):
             self.raise_no_formats('No public guest preview on this scene page', expected=True)
         opening = guest.partition('>')[0] + '>'
         manifest = extract_attributes(opening).get('data-preview-src')
-        media = urlsplit(manifest or '')
+        media = urllib.parse.urlsplit(manifest or '')
         if (media.scheme != 'https' or media.netloc != 'hls.fetish.lol'
                 or not media.path.endswith('.m3u8')):
             self.raise_no_formats('The guest player did not declare a supported preview', expected=True)

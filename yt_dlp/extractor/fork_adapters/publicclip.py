@@ -1,5 +1,5 @@
 import re
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import ExtractorError, extract_attributes
@@ -42,7 +42,7 @@ class PublicClipIE(InfoExtractor):
                 sources = [player.get('src')]
                 allowed_host = r'cdncontent\.imctransfer\.com'
             for source in sources:
-                media = urlsplit(source or '')
+                media = urllib.parse.urlsplit(source or '')
                 if (media.scheme == 'https' and re.fullmatch(allowed_host, media.netloc)
                         and (host == 'babestare.com' or media.path.lower().endswith('.mp4'))):
                     formats.add(source)
@@ -52,8 +52,8 @@ class PublicClipIE(InfoExtractor):
     def _real_extract(self, url):
         video_id = self._match_id(url)
         webpage, response = self._download_webpage_handle(url, video_id)
-        start_host = (urlsplit(url).hostname or '').removeprefix('www.')
-        host = (urlsplit(response.url).hostname or '').removeprefix('www.')
+        start_host = (urllib.parse.urlsplit(url).hostname or '').removeprefix('www.')
+        host = (urllib.parse.urlsplit(response.url).hostname or '').removeprefix('www.')
         match = self._match_valid_url(response.url)
         if not match or match.group('id') != video_id or start_host != host:
             raise ExtractorError('The link did not reach the requested clip', expected=True)

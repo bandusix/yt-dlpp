@@ -1,4 +1,4 @@
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import extract_attributes, int_or_none, parse_resolution, url_or_none
@@ -12,7 +12,7 @@ class BangBrosIE(InfoExtractor):
 
     def _real_extract(self, url):
         video_id = self._match_id(url)
-        page = urlsplit(url)._replace(scheme='https', query='', fragment='').geturl()
+        page = urllib.parse.urlsplit(url)._replace(scheme='https', query='', fragment='').geturl()
         webpage, response = self._download_webpage_handle(page, video_id)
         if not self.suitable(response.url) or self._match_id(response.url) != video_id:
             self.raise_no_formats('The link did not resolve to the requested public scene', expected=True)
@@ -25,7 +25,7 @@ class BangBrosIE(InfoExtractor):
             media_url = traverse_obj(source, ('urls', 'view', {url_or_none}))
             if not media_url:
                 continue
-            media = urlsplit(media_url)
+            media = urllib.parse.urlsplit(media_url)
             if (media.scheme != 'https' or media.netloc != 'prog-public-ht.project1content.com'
                     or media.query or media.fragment or not media.path.lower().endswith('.mp4')):
                 continue

@@ -16,6 +16,7 @@ concurrency:
 
 jobs:
   verify:
+    name: Verify the release commit
     if: github.repository == 'bandusix/yt-dlpp' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -140,11 +141,12 @@ jobs:
           overwrite: true
 
   publish:
+    name: Publish the release
     needs: [verify, build]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
+      contents: write  # Create the tagged release and upload its assets
     env:
       TAG: ${{ needs.verify.outputs.tag }}
       REVISION: ${{ needs.verify.outputs.revision }}

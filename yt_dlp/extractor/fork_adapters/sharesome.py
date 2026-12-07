@@ -1,5 +1,5 @@
 import re
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import ExtractorError, parse_duration, url_or_none, urljoin
@@ -36,7 +36,7 @@ class ShareSomeIE(InfoExtractor):
 
         preview = traverse_obj(post, ('free_preview_video', {dict})) or {}
         preview_url = url_or_none(preview.get('mp4_url'))
-        media = urlsplit(preview_url or '')
+        media = urllib.parse.urlsplit(preview_url or '')
         if (media.scheme != 'https' or media.netloc != 'videos.sharesome.com'
                 or media.query or media.fragment or not media.path.lower().endswith('.mp4')):
             raise ExtractorError('The post did not return an available public MP4 preview', expected=True)

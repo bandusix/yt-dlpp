@@ -1,5 +1,5 @@
 import re
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import ExtractorError
@@ -23,7 +23,7 @@ class StarWankIE(InfoExtractor):
                     setAttribute\(\s*['"]title['"]\s*,\s*['"](\d{3,4})p['"]\s*\)''',
                 player_script):
             media_url = self._parse_json(literal, video_id, fatal=False)
-            media = urlsplit(media_url or '')
+            media = urllib.parse.urlsplit(media_url or '')
             if (media.scheme == 'https' and media.netloc == 'www.fapnado.com'
                     and media.path.startswith('/get_file/') and media.path.rstrip('/').endswith('.mp4')):
                 formats.append({'url': media_url, 'format_id': f'{height}p', 'height': int(height), 'ext': 'mp4'})

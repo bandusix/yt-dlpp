@@ -1,4 +1,4 @@
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import ExtractorError, str_or_none, url_or_none
@@ -17,7 +17,7 @@ class TheXXXTherapistIE(InfoExtractor):
             self._search_nextjs_data(webpage, display_id, default={}),
             ('props', 'pageProps', 'content', {dict})) or {}
         trailer_url = url_or_none(content.get('trailer_url'))
-        trailer = urlsplit(trailer_url or '')
+        trailer = urllib.parse.urlsplit(trailer_url or '')
 
         if (content.get('in_tour') != 1
                 or not traverse_obj(content, ('trailer_status', 'exists', {bool}))

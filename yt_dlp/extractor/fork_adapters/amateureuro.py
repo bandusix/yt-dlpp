@@ -1,5 +1,5 @@
 import re
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import ExtractorError, extract_attributes, url_or_none
@@ -23,7 +23,7 @@ class AmateurEuroIE(InfoExtractor):
                 metadata[attrs['itemprop']] = attrs['content']
 
         trailer_url = url_or_none(metadata.get('contentURL'))
-        media = urlsplit(trailer_url or '')
+        media = urllib.parse.urlsplit(trailer_url or '')
         if (media.scheme != 'https' or media.netloc != 'p.cdnc.letsdoeit.com'
                 or not media.path.startswith('/movie/trailer/')
                 or media.query or media.fragment or not media.path.lower().endswith('.mp4')):

@@ -1,5 +1,5 @@
 import re
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.networking import HEADRequest
@@ -38,7 +38,7 @@ class HomoXXXIE(InfoExtractor):
             media_url = urljoin(response.url, source.get('src'))
             if not media_url:
                 continue
-            media = urlsplit(media_url)
+            media = urllib.parse.urlsplit(media_url)
             if (media.scheme != 'https' or media.netloc not in {'homo.xxx', 'www.homo.xxx'}
                     or not media.path.startswith('/get_file/')):
                 continue

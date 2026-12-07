@@ -1,4 +1,4 @@
-from urllib.parse import unquote, urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import int_or_none, url_or_none
@@ -12,7 +12,7 @@ class Watch4BeautyIE(InfoExtractor):
 
     def _real_extract(self, url):
         display_id = self._match_id(url)
-        page = urlsplit(url)._replace(scheme='https', query='', fragment='').geturl()
+        page = urllib.parse.urlsplit(url)._replace(scheme='https', query='', fragment='').geturl()
         webpage, response = self._download_webpage_handle(page, display_id)
         if not self.suitable(response.url) or self._match_id(response.url) != display_id:
             self.raise_no_formats('The link did not reach the requested issue', expected=True)
@@ -22,11 +22,11 @@ class Watch4BeautyIE(InfoExtractor):
         issues = traverse_obj(state, ('watch', 'issues', {dict}), default={})
         issue_id = traverse_obj(issues, ('currentIssueDetail', 'id', {int_or_none}))
         issue = traverse_obj(issues, ('magazinesMergeTitle', str(issue_id), {dict}), default={})
-        if issue.get('issue_simple_title') != unquote(display_id):
+        if issue.get('issue_simple_title') != urllib.parse.unquote(display_id):
             self.raise_no_formats('The public player did not identify the requested issue', expected=True)
 
         for source in traverse_obj(issue, ('preparedVideos', 'sources', ..., 'src', {url_or_none})):
-            media = urlsplit(source)
+            media = urllib.parse.urlsplit(source)
             if (media.scheme == 'https' and media.netloc == 'video-free.watch4beauty.com'
                     and not media.query and not media.fragment and media.path.startswith('/issues/')
                     and media.path.endswith('/preview/hls/video.m3u8')):

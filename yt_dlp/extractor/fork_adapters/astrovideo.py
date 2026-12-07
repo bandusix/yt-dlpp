@@ -1,6 +1,6 @@
 import re
+import urllib.parse
 from html.parser import HTMLParser
-from urllib.parse import urlsplit
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.networking import HEADRequest
@@ -43,7 +43,7 @@ class AstroVideoIE(InfoExtractor):
         webpage, response = self._download_webpage_handle(url, display_id)
         canonical = self._match_valid_url(self._og_search_property('url', webpage, default='') or '')
         final = self._match_valid_url(response.url)
-        embed = urlsplit(self._og_search_property('video:url', webpage, default='') or '')
+        embed = urllib.parse.urlsplit(self._og_search_property('video:url', webpage, default='') or '')
         embed_slug = embed.path.removeprefix('/embed/').rstrip('/').removesuffix('.html')
         if (not canonical or not final
                 or any(match.group('site', 'id') != (site, display_id) for match in (canonical, final))
@@ -58,7 +58,7 @@ class AstroVideoIE(InfoExtractor):
         gallery = self._field(props, 'gallery')
         video_id = str_or_none(self._field(gallery, 'id'))
         hls_url = url_or_none(self._field(self._field(gallery, 'urls'), 'hls'))
-        media = urlsplit(hls_url or '')
+        media = urllib.parse.urlsplit(hls_url or '')
         if (not video_id or media.scheme != 'https'
                 or not re.fullmatch(rf'vcdn\d+\.{re.escape(site)}', media.netloc)):
             raise ExtractorError(

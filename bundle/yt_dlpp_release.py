@@ -104,9 +104,9 @@ VSVersionInfo(
 
 def smoke_test(binary, workspace, version):
     expected = subprocess.check_output([
-        sys.executable, '-B', '-c',
-        'from yt_dlp.extractor.fork_adapters import FORK_EXTRACTORS\n'
-        'for extractor in FORK_EXTRACTORS: print(extractor.IE_NAME)',
+        sys.executable, '-B', '-c', (
+            'from yt_dlp.extractor.fork_adapters import FORK_EXTRACTORS\n'
+            'for extractor in FORK_EXTRACTORS: print(extractor.IE_NAME)'),
     ], cwd=workspace, encoding='utf-8')
     adapter_names = set(expected.splitlines())
     if not adapter_names:

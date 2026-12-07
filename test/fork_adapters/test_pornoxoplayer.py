@@ -21,10 +21,12 @@ class PornoXOPlayerTests(unittest.TestCase):
         '''
         with YoutubeDL({'quiet': True}) as downloader:
             extractor = PornoXOPlayerIE(downloader)
-            with patch.object(extractor, '_download_webpage_handle',
-                              return_value=(webpage, SimpleNamespace(url=landing))), \
-                 patch.object(extractor, '_extract_m3u8_formats_and_subtitles',
-                              return_value=([{'url': master, 'protocol': 'm3u8_native'}], {})) as formats:
+            with (
+                patch.object(extractor, '_download_webpage_handle',
+                             return_value=(webpage, SimpleNamespace(url=landing))),
+                patch.object(extractor, '_extract_m3u8_formats_and_subtitles',
+                             return_value=([{'url': master, 'protocol': 'm3u8_native'}], {})) as formats,
+            ):
                 result = extractor.extract(requested)
         self.assertEqual(result['title'], 'Fixture Video')
         self.assertEqual(result['http_headers'], {'Referer': landing})
@@ -37,3 +39,9 @@ class PornoXOPlayerTests(unittest.TestCase):
                     '', SimpleNamespace(url='https://pornoxo.com/videos/456/other/'))):
                 with self.assertRaisesRegex(ExtractorError, 'did not reach the requested public video'):
                     extractor.extract('https://pxohub.com/videos/123/fixture/')
+
+    def test_leaves_legacy_html_pages_to_the_upstream_extractor(self):
+        self.assertFalse(PornoXOPlayerIE.suitable('http://www.pornoxo.com/videos/7564/striptease-from-sexy-secretary.html'))
+        self.assertFalse(PornoXOPlayerIE.suitable('https://pxohub.com/videos/7564/fixture.html?ref=1'))
+        self.assertTrue(PornoXOPlayerIE.suitable('https://www.pornoxo.com/videos/7564/fixture.htm-l/'))
+        self.assertTrue(PornoXOPlayerIE.suitable('https://www.pornoxo.com/videos/7564/fixture/'))

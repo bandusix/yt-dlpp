@@ -1,5 +1,5 @@
 import re
-from urllib.parse import urlsplit
+import urllib.parse
 
 from yt_dlp.extractor.common import InfoExtractor
 from yt_dlp.utils import int_or_none, js_to_json, url_or_none
@@ -33,7 +33,7 @@ class LifeSelectorIE(InfoExtractor):
         for assignment in assignments:
             item = self._parse_json(assignment, game_id, transform_source=js_to_json, fatal=False) or {}
             media_url = url_or_none(item.get('url'))
-            media = urlsplit(media_url or '')
+            media = urllib.parse.urlsplit(media_url or '')
             if (media.scheme != 'https'
                     or not re.fullmatch(r'public\d+-content\.cdn-medias\.com', media.netloc)):
                 continue
